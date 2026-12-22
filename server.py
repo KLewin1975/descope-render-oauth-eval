@@ -13,6 +13,7 @@ base_url = (os.environ.get("RENDER_EXTERNAL_URL") or os.environ["SERVER_URL"]).r
 auth = DescopeProvider(
     config_url=config_url,
     base_url=base_url,
+    scopes_supported=["mcp:greet"],
 )
 
 descope_client = DescopeClient(
