@@ -36,20 +36,11 @@ def hello() -> str:
         descope_client=descope_client,
         audience=f"{base_url}/mcp",
     )
-    # Temporary diagnostics for the isolated evaluation; never log the bearer token.
-    for name, token_claims in (("SDK", claims), ("FastMCP", access_token.claims)):
-        scope_claims = {}
-        for field in ("scope", "scopes", "scp", "permissions"):
-            value = token_claims.get(field)
-            items = value.split() if isinstance(value, str) else value if isinstance(value, list) else []
-            scope_claims[field] = (type(value).__name__, "mcp:greet" in items)
-        print(
-            f"OAuth evaluation {name} fields={scope_claims} "
-            f"iat={token_claims.get('iat')} exp={token_claims.get('exp')}",
-            flush=True,
-        )
-
+    # descope-mcp 0.1.0 expects a list; Descope issues RFC 9068 scope strings.
+    claims["scopes"] = claims.get("scope", "").split()
     require_scopes(claims, ["mcp:greet"])
+
+    # Record only token timing for the isolated OAuth refresh evaluation.
     print(f"Validated greeting token iat={claims.get('iat')} exp={claims.get('exp')}", flush=True)
     return "Hello, world!"
 
